@@ -1,0 +1,36 @@
+# 舊網址轉址：把 felixleong3636.github.io/clpc-website/… 全部轉到 https://chunglipc.github.io/…
+# 網站本體已搬到 github.com/chunglipc/chunglipc.github.io
+name: Deploy redirect
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - name: 404 頁也用同一個轉址頁（舊的深層連結也能轉到對應頁面）
+        run: |
+          cp index.html 404.html
+          rm -rf .github README.md
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v5
